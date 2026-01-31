@@ -1,0 +1,64 @@
+1) Create a file and add executable permission to all users (user, group, others)
+
+(base) suriya@Suriyas-MacBook-Air embedur-linux % touch sample
+(base) suriya@Suriyas-MacBook-Air embedur-linux % chmod a+x sample
+(base) suriya@Suriyas-MacBook-Air embedur-linux % ls -l sample
+
+Output:
+
+-rwxr-xr-x  1 suriya  staff  0 Jan 31 10:37 sample
+
+
+2) Create a file and remove write permission for group user alone
+
+(base) suriya@Suriyas-MacBook-Air embedur-linux % touch sample1.txt
+(base) suriya@Suriyas-MacBook-Air embedur-linux % chmod g-w sample1.txt 
+(base) suriya@Suriyas-MacBook-Air embedur-linux % ls -l sample1.txt 
+
+Output:
+
+-rw-r--r--  1 suriya  staff  0 Jan 31 10:38 sample1.txt
+
+3) Create a file and add a soft link in a different directory
+
+(base) suriya@Suriyas-MacBook-Air embedur-linux % mkdir -p dir1/dir2 
+(base) suriya@Suriyas-MacBook-Air embedur-linux % touch dir1/dir2/sample2.txt
+(base) suriya@Suriyas-MacBook-Air embedur-linux % ln -s dir1/dir2/sample2.txt dir1/sample2_softlink.txt
+(base) suriya@Suriyas-MacBook-Air embedur-linux % ls -l dir1
+Output:
+
+total 0
+drwxr-xr-x  3 suriya  staff  96 Jan 31 10:39 dir2
+lrwxr-xr-x  1 suriya  staff  21 Jan 31 10:40 sample2_softlink.txt -> dir1/dir2/sample2.txt
+
+4)Use ps command with options to display all active processes
+
+(base) suriya@Suriyas-MacBook-Air embedur-linux % ps aux
+Output:
+
+USER               PID  %CPU %MEM      VSZ    RSS   TT  STAT STARTED      TIME COMMAND
+_driverkit         526  14.9  0.4 426918400  35104   ??  Ss   Sat02PM  30:08.90 /System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN com.apple.bcmwlan 0x1000
+_windowserver      380   6.3  1.1 416760656  91712   ??  Ss   Sat02PM 217:54.93 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer -daemon
+_driverkit       68452   6.2  0.1 426863280   9120   ??  Ss    8:53AM   7:36.91 /System/Library/DriverExtensions/com.apple.DriverKit.AppleUserECM.dext/com.apple.DriverKit.AppleUserECM com.apple.DriverKit.Appl
+_mdnsresponder     425   4.6  0.2 427044128  14256   ??  Ss   Sat02PM  18:25.63 /usr/sbin/mDNSResponder
+root               350   2.9  0.1 426956464   8160   ??  Ss   Sat02PM   5:23.18 /usr/libexec/opendirectoryd
+
+*We can also use ps -ef
+
+5)Create 3 files in dir1 and redirect sorted list (by timestamp) to a file
+
+(base) suriya@Suriyas-MacBook-Air embedur-linux % mkdir dir1
+mkdir: dir1: File exists
+(base) suriya@Suriyas-MacBook-Air embedur-linux % touch dir1/file1 dir1/file2 dir1/file3
+(base) suriya@Suriyas-MacBook-Air embedur-linux % ls -lt dir1 > output.txt
+(base) suriya@Suriyas-MacBook-Air embedur-linux % cat output.txt 
+
+Output:
+
+total 0
+-rw-r--r--  1 suriya  staff   0 Jan 31 10:43 file3
+-rw-r--r--  1 suriya  staff   0 Jan 31 10:43 file2
+-rw-r--r--  1 suriya  staff   0 Jan 31 10:43 file1
+lrwxr-xr-x  1 suriya  staff  21 Jan 31 10:40 sample2_softlink.txt -> dir1/dir2/sample2.txt
+drwxr-xr-x  3 suriya  staff  96 Jan 31 10:39 dir2
+
