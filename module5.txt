@@ -1,0 +1,194 @@
+#!/bin/bash
+
+
+ERROR_LOG="errors.log"
+
+
+log_error() {
+    echo "Error: $1" | tee -a "$ERROR_LOG"
+}
+
+
+show_help() {
+cat << EOF
+Usage: $0 [OPTIONS]
+
+Options:
+  -d <directory>   Directory to search recursively
+  -f <file>        File to search directly
+  -k <keyword>     Keyword to search
+  --help           Display this help menu
+
+Examples:
+  $0 -d logs -k error
+  $0 -f script.sh -k TODO
+  $0 --help
+EOF
+}
+
+
+search_directory() {
+    local dir="$1"
+    local keyword="$2"
+
+    for file in "$dir"/*; do
+        if [ -f "$file" ]; then
+            if grep -q "$keyword" "$file"; then
+                echo "Keyword found in file: $file"
+            fi
+        elif [ -d "$file" ]; then
+            search_directory "$file" "$keyword"   
+        fi
+    done
+}
+
+validate_keyword() {
+    if [[ ! "$1" =~ ^[a-zA-Z0-9_]+$ ]]; then
+        log_error "Invalid keyword. Only letters, numbers and underscore allowed."
+        exit 1
+    fi
+}
+
+if [ $# -eq 0 ]; then
+    log_error "No arguments provided."
+    show_help
+    exit 1
+fi
+
+if [ "$1" == "--help" ]; then
+    show_help
+    exit 0
+fi
+
+
+while getopts "d:f:k:" opt; do
+    case $opt in
+        d) DIRECTORY="$OPTARG" ;;
+        f) FILE="$OPTARG" ;;
+        k) KEYWORD="$OPTARG" ;;
+        ?) log_error "Invalid option"
+           exit 1 ;;
+    esac
+done
+
+if [ -z "$KEYWORD" ]; then
+    log_error "Keyword cannot be empty"
+    exit 1
+fi
+
+validate_keyword "$KEYWORD"
+
+
+if [ ! -z "$DIRECTORY" ]; then
+    if [ ! -d "$DIRECTORY" ]; then
+        log_error "Directory does not exist."
+        exit 1
+    fi
+
+    echo "Searching in directory: $DIRECTORY"
+    search_directory "$DIRECTORY" "$KEYWORD"
+    echo "Exit status of last command: $?"   
+fi
+
+
+if [ ! -z "$FILE" ]; then
+    if [ ! -f "$FILE" ]; then
+        log_error "File does not exist"
+        exit 1
+    fi
+
+    echo "Searching in file: $FILE"
+
+   
+    while read line; do
+        if [[ "$line" == *"$KEYWORD"* ]]; then
+            echo "Found: $line"
+        fi
+    done <<< "$(cat "$FILE")"
+
+    echo "Exit status of last command: $?"   
+fi
+
+echo "All arguments passed: $@"
+
+
+Output
+------
+
+(base) suriya@192 module_5 % sh ./file_analyser.sh
+
+Error: No arguments provided.
+Usage: ./file_analyser.sh [OPTIONS]
+
+Options:
+  -d <directory>   Directory to search recursively
+  -f <file>        File to search directly
+  -k <keyword>     Keyword to search
+  --help           Display this help menu
+
+Examples:
+  ./file_analyser.sh -d logs -k error
+  ./file_analyser.sh -f script.sh -k TODO
+  ./file_analyser.sh --help
+
+
+(base) suriya@192 module_5 % sh ./file_analyser.sh --help
+
+Usage: ./file_analyser.sh [OPTIONS]
+
+Options:
+  -d <directory>   Directory to search recursively
+  -f <file>        File to search directly
+  -k <keyword>     Keyword to search
+  --help           Display this help menu
+
+Examples:
+  ./file_analyser.sh -d logs -k error
+  ./file_analyser.sh -f script.sh -k TODO
+  ./file_analyser.sh --help
+(base) suriya@192 module_5 % sh ./file_analyser.sh -x
+
+./file_analyser.sh: illegal option -- x
+Error: Invalid option
+(base) suriya@192 module_5 % sh ./file_analyser.sh -f script.sh -k ""
+
+Error: Keyword cannot be empty.
+(base) suriya@192 module_5 % sh ./file_analyser.sh -f script.sh -k "error@123"
+
+Error: Invalid keyword. Only letters, numbers and underscore allowed.
+(base) suriya@192 module_5 % sh ./file_analyser.sh -f missing.sh -k test
+
+Error: File does not exist.
+(base) suriya@192 module_5 % sh ./file_analyser.sh -d myfolder -k test
+
+Error: Directory does not exist.
+(base) suriya@192 module_5 % echo "This is a TODO line" > sample.txt
+echo "Nothing here" >> sample.txt
+
+(base) suriya@192 module_5 % sh ./file_analyser.sh -f sample.txt -k TODO
+
+Searching in file: sample.txt
+Found: This is a TODO line
+Exit status of last command: 0
+All arguments passed: -f sample.txt -k TODO
+(base) suriya@192 module_5 % mkdir logs
+echo "error occurred" > logs/file1.txt
+mkdir logs/sub
+echo "no issue" > logs/sub/file2.txt
+
+
+(base) suriya@192 module_5 % sh ./file_analyser.sh -d logs -k error
+
+Searching in directory: logs
+Keyword found in file: logs/file1.txt
+Exit status of last command: 0
+All arguments passed: -d logs -k error
+(base) suriya@192 module_5 % cat errors.log 
+Error: No arguments provided.
+Error: No arguments provided.
+Error: Invalid option
+Error: Keyword cannot be empty.
+Error: Invalid keyword. Only letters, numbers and underscore allowed.
+Error: File does not exist.
+Error: Directory does not exist.
+
