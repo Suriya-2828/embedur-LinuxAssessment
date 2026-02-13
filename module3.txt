@@ -1,0 +1,129 @@
+#!/bin/bash
+
+if [ $# -ne 3 ]; then
+    echo "Usage: ./backup_manager.sh <source_dir> <backup_dir> <extension>"
+    exit 1
+fi
+
+SOURCE_DIR="$1"
+BACKUP_DIR="$2"
+EXTENSION="$3"
+
+
+if [ ! -d "$SOURCE_DIR" ]; then
+    echo "Source directory does not exist"
+    exit 1
+fi
+
+
+if [ ! -d "$BACKUP_DIR" ]; then
+    mkdir -p "$BACKUP_DIR"
+    if [ $? -ne 0 ]; then
+        echo "Failed to create backup directory"
+        exit 1
+    fi
+fi
+
+
+shopt -s nullglob
+FILES=("$SOURCE_DIR"/*"$EXTENSION")
+
+
+if [ ${#FILES[@]} -eq 0 ]; then
+    echo "No files found with extension $EXTENSION"
+    exit 0
+fi
+
+
+echo "Files to be backed up:"
+TOTAL_SIZE=0
+BACKUP_COUNT=0
+export BACKUP_COUNT
+
+for file in "${FILES[@]}"; do
+    if [ -f "$file" ]; then
+        size=$(stat -c%s "$file" 2>/dev/null || stat -f%z "$file")
+        echo "$(basename "$file") - $size bytes"
+    fi
+done
+
+echo "Starting backup..."
+
+for file in "${FILES[@]}"; do
+    if [ -f "$file" ]; then
+        name=$(basename "$file")
+        dest="$BACKUP_DIR/$name"
+
+        if [ -f "$dest" ]; then
+            if [ "$file" -nt "$dest" ]; then
+                cp "$file" "$dest"
+                echo "Updated $name"
+            else
+                echo "Skipped $name (backup is newer)"
+                continue
+            fi
+        else
+            cp "$file" "$dest"
+            echo "Copied $name"
+        fi
+
+        size=$(stat -c%s "$file" 2>/dev/null || stat -f%z "$file")
+        TOTAL_SIZE=$((TOTAL_SIZE + size))
+        BACKUP_COUNT=$((BACKUP_COUNT + 1))
+        export BACKUP_COUNT
+    fi
+done
+
+REPORT="$BACKUP_DIR/backup_report.log"
+
+echo "Backup Report" > "$REPORT"
+echo "Total files processed: $BACKUP_COUNT" >> "$REPORT"
+echo "Total size backed up: $TOTAL_SIZE bytes" >> "$REPORT"
+echo "Backup directory path: $BACKUP_DIR" >> "$REPORT"
+echo "Date: $(date)" >> "$REPORT"
+
+echo "Backup completed."
+echo "Report saved at $REPORT"
+
+
+Output
+------
+
+(base) suriya@Mac module3_linux % sh backup_manager.sh 
+Usage: ./backup_manager.sh <source_dir> <backup_dir> <extension>
+(base) suriya@Mac module3_linux % sh ./backup_manager.sh "abc" "backup" ".txt"
+
+Source directory does not exist.
+(base) suriya@Mac module3_linux % mkdir src1
+echo "Hello" > src1/file1.txt
+
+sh ./backup_manager.sh "src1" "backup1" ".txt"
+
+Files to be backed up:
+file1.txt - 6 bytes
+Starting backup...
+Copied file1.txt
+Backup completed.
+Report saved at backup1/backup_report.log
+(base) suriya@Mac module3_linux % mkdir src2
+echo "Data" > src2/file1.pdf
+
+sh ./backup_manager.sh "src2" "backup2" ".txt"
+
+No files found with extension .txt
+(base) suriya@Mac module3_linux % mkdir src3
+echo "A" > src3/a.txt
+echo "B" > src3/b.txt
+
+sh ./backup_manager.sh "src3" "backup3" ".txt"
+
+Files to be backed up:
+a.txt - 2 bytes
+b.txt - 2 bytes
+Starting backup...
+Copied a.txt
+Copied b.txt
+Backup completed.
+Report saved at backup3/backup_report.log
+
+
