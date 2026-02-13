@@ -1,0 +1,122 @@
+#!/bin/bash
+
+if [ $# -ne 1 ]; then
+    echo "Usage: ./extract_params.sh input.txt"
+    exit 1
+fi
+
+INPUT_FILE="$1"
+OUTPUT_FILE="output.txt"
+
+
+if [ ! -f "$INPUT_FILE" ]; then
+    echo "Input file does not exist."
+    exit 1
+fi
+
+
+> "$OUTPUT_FILE"
+
+
+while IFS= read -r line
+do
+    
+    if echo "$line" | grep -q '"frame.time"' ; then
+        echo "$line" >> "$OUTPUT_FILE"
+    fi
+
+    if echo "$line" | grep -q '"wlan.fc.type"' ; then
+        echo "$line" >> "$OUTPUT_FILE"
+    fi
+
+    if echo "$line" | grep -q '"wlan.fc.subtype"' ; then
+        echo "$line" >> "$OUTPUT_FILE"
+    fi
+
+done < "$INPUT_FILE"
+
+echo "Extraction completed. Output saved in $OUTPUT_FILE"
+
+
+Output
+------
+
+(base) suriya@192 module4_linux % ls
+extract_param.sh	input.txt		module4.txt		output.txt
+(base) suriya@192 module4_linux % cat output.txt 
+          "frame.time": "Dec 31, 2024 12:50:25.890970000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:25.892357000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:25.928606000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:25.983072000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:25.983586000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:25.993337000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:25.994324000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.030963000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.085310000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.085817000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.095334000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.096326000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.133380000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.187886000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.188401000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.198261000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.199336000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.211884000 India Standard Time",
+            "wlan.fc.type": "2",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.212199000 India Standard Time",
+            "wlan.fc.type": "1",
+            "wlan.fc.subtype": "9",
+          "frame.time": "Dec 31, 2024 12:50:26.235805000 India Standard Time",
+            "wlan.fc.type": "0",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.281473000 India Standard Time",
+            "wlan.fc.type": "1",
+            "wlan.fc.subtype": "12",
+          "frame.time": "Dec 31, 2024 12:50:26.281609000 India Standard Time",
+            "wlan.fc.type": "1",
+            "wlan.fc.subtype": "13",
+          "frame.time": "Dec 31, 2024 12:50:26.281922000 India Standard Time",
+            "wlan.fc.type": "1",
+            "wlan.fc.subtype": "11",
+          "frame.time": "Dec 31, 2024 12:50:26.281927000 India Standard Time",
+            "wlan.fc.type": "2",
+            "wlan.fc.subtype": "8",
+          "frame.time": "Dec 31, 2024 12:50:26.289336000 India Standard Time",
+            "wlan.fc.type": "2",
+            "wlan.fc.subtype": "8",
+
